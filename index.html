@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Am I Cooked? 🔥 — Portfolio Roast Tool</title>
+    <meta name="description" content="Paste your crypto portfolio and find out how cooked you really are. Brutal AI-powered roasts.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Space Grotesk', 'sans-serif'] },
+                    colors: {
+                        dark: '#0a0a0a',
+                        fire: { 400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c' },
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark text-white font-sans min-h-screen">
+    <!-- LANDING -->
+    <div id="page-landing" class="page active">
+        <div class="max-w-lg mx-auto px-4 py-12 text-center">
+            <div class="text-6xl mb-4 animate-bounce-slow">🔥</div>
+            <h1 class="text-5xl font-bold mb-2 bg-gradient-to-r from-orange-400 via-red-500 to-orange-400 bg-clip-text text-transparent">
+                Am I Cooked?
+            </h1>
+            <p class="text-gray-400 text-lg mb-10">Find out how cooked you really are 💀</p>
+
+            <div class="space-y-3 mb-10">
+                <button onclick="showPage('page-crypto')" class="category-btn w-full py-4 px-6 rounded-xl bg-gradient-to-r from-orange-600 to-red-600 text-white font-bold text-lg hover:scale-[1.02] transition-transform">
+                    💰 Crypto Portfolio
+                </button>
+                <button disabled class="category-btn w-full py-4 px-6 rounded-xl bg-gray-800 text-gray-500 font-bold text-lg cursor-not-allowed">
+                    💘 Dating Profile <span class="text-xs ml-2 bg-gray-700 px-2 py-0.5 rounded-full">SOON</span>
+                </button>
+                <button disabled class="category-btn w-full py-4 px-6 rounded-xl bg-gray-800 text-gray-500 font-bold text-lg cursor-not-allowed">
+                    💼 Resume <span class="text-xs ml-2 bg-gray-700 px-2 py-0.5 rounded-full">SOON</span>
+                </button>
+            </div>
+
+            <p class="text-gray-600 text-sm">Over <span class="text-orange-400 font-bold">12,847</span> portfolios roasted 🍳</p>
+        </div>
+    </div>
+
+    <!-- CRYPTO INPUT -->
+    <div id="page-crypto" class="page">
+        <div class="max-w-lg mx-auto px-4 py-8">
+            <button onclick="showPage('page-landing')" class="text-gray-500 hover:text-white mb-6 inline-block">← Back</button>
+            <h2 class="text-3xl font-bold mb-2">💰 Crypto Portfolio Roast</h2>
+            <p class="text-gray-400 mb-6">Paste your holdings below. We'll tell you how cooked you are.</p>
+
+            <textarea id="portfolio-input" rows="6" placeholder="0.5 BTC, 10 ETH, 50000 DOGE, 1000000 SHIB, 500 SOL..."
+                class="w-full bg-gray-900 border border-gray-700 rounded-xl p-4 text-white placeholder-gray-600 focus:outline-none focus:border-orange-500 resize-none mb-2"></textarea>
+            <p class="text-gray-600 text-xs mb-6">Format: amount TICKER, separated by commas or new lines</p>
+
+            <button onclick="analyzePortfolio()" id="roast-btn"
+                class="w-full py-4 rounded-xl bg-gradient-to-r from-orange-600 to-red-600 font-bold text-lg hover:scale-[1.02] transition-transform active:scale-95">
+                🔥 Roast Me
+            </button>
+
+            <div class="mt-6 text-center">
+                <p class="text-gray-600 text-sm">Try: <button onclick="loadExample()" class="text-orange-400 underline">load example portfolio</button></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="page-results" class="page">
+        <div class="max-w-lg mx-auto px-4 py-8">
+            <button onclick="showPage('page-crypto')" class="text-gray-500 hover:text-white mb-6 inline-block">← Try Again</button>
+
+            <!-- Shareable Card -->
+            <div id="share-card" class="bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800 border border-gray-700 rounded-2xl p-6 mb-6">
+                <div class="text-center mb-4">
+                    <div class="text-sm text-gray-500 mb-1">amicooked.au</div>
+                    <div class="text-2xl font-bold">Am I Cooked? 🔥</div>
+                </div>
+
+                <!-- Score Gauge -->
+                <div class="flex justify-center mb-4">
+                    <div class="gauge-container relative w-48 h-24 overflow-hidden">
+                        <div class="gauge-bg"></div>
+                        <div class="gauge-fill" id="gauge-fill"></div>
+                        <div class="gauge-score absolute bottom-0 left-1/2 -translate-x-1/2 text-4xl font-bold" id="score-display">0</div>
+                    </div>
+                </div>
+                <div class="text-center mb-4">
+                    <span id="score-label" class="text-lg font-bold px-3 py-1 rounded-full"></span>
+                </div>
+
+                <!-- Percentile -->
+                <div class="text-center text-gray-400 text-sm mb-4" id="percentile-text"></div>
+
+                <!-- Roast -->
+                <div class="bg-black/30 rounded-xl p-4 mb-4">
+                    <div class="text-orange-400 font-bold text-sm mb-2">🔥 THE ROAST</div>
+                    <p id="roast-text" class="text-gray-200 leading-relaxed"></p>
+                </div>
+
+                <!-- Advice -->
+                <div class="bg-black/30 rounded-xl p-4">
+                    <div class="text-green-400 font-bold text-sm mb-2">💊 THE ADVICE</div>
+                    <p id="advice-text" class="text-gray-300 leading-relaxed"></p>
+                </div>
+
+                <!-- Portfolio Breakdown -->
+                <div class="mt-4 flex flex-wrap gap-2 justify-center" id="holdings-tags"></div>
+            </div>
+
+            <!-- Share Buttons -->
+            <div class="flex gap-3 mb-6">
+                <button onclick="shareTwitter()" class="flex-1 py-3 rounded-xl bg-[#1da1f2] font-bold hover:opacity-90 transition">
+                    🐦 Tweet Score
+                </button>
+                <button onclick="copyLink()" id="copy-btn" class="flex-1 py-3 rounded-xl bg-gray-800 font-bold hover:bg-gray-700 transition">
+                    📋 Copy Link
+                </button>
+            </div>
+            <button onclick="downloadCard()" class="w-full py-3 rounded-xl bg-gray-800 font-bold hover:bg-gray-700 transition mb-6">
+                📸 Save as Image
+            </button>
+
+            <button onclick="showPage('page-landing')" class="w-full py-3 rounded-xl border border-gray-700 text-gray-400 hover:text-white transition">
+                🏠 Roast Something Else
+            </button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
